@@ -18,20 +18,28 @@ python manage.py test wishes
 python manage.py runserver
 ```
 
-The browser page also needs its `CONFIG.messageApi` set to the absolute URL of
-this service ending in `/api/wishes/`. Until that URL is configured, the form
-will clearly report that sending is not configured.
+The browser page is preconfigured to use this service's `/api/wishes/`
+endpoint. If the Render service hostname changes, update `CONFIG.messageApi`
+in both `index.html` and `birthday.html`.
 
-## Deploying the API
+## Render setup
 
-Create a Render Blueprint from the repository root using `render.yaml`. The
-Blueprint installs and starts the service, generates a Django secret, and
-prompts for the private email settings. For Gmail, use a Google App Password
-as `EMAIL_HOST_PASSWORD`, not your normal account password. Google requires
-2-Step Verification to create an App Password.
+The existing Render Web Service uses Docker and builds from the repository
+root. The root `Dockerfile` installs this backend and starts Gunicorn. The
+service URL is `https://birthday-wwa6.onrender.com`; the website is configured
+to submit wishes to its `/api/wishes/` endpoint.
 
-After deployment, set `CONFIG.messageApi` in both `index.html` and
-`birthday.html` to `https://<api-host>/api/wishes/`, then publish the updated
-site. The Render API host is configured in `ALLOWED_HOSTS`; if Render assigns a
-different hostname, update that setting. The service limits each IP address to
-five submissions per ten minutes.
+Set these variables in the Render service's Environment settings:
+
+- `DEBUG=false`
+- `DJANGO_SECRET_KEY`: a newly generated random secret
+- `ALLOWED_HOSTS=birthday-wwa6.onrender.com`
+- `EMAIL_HOST=smtp.gmail.com`, `EMAIL_PORT=587`, `EMAIL_USE_TLS=true`,
+  `EMAIL_USE_SSL=false`
+- `EMAIL_HOST_USER` and `DEFAULT_FROM_EMAIL`: your Gmail address
+- `EMAIL_HOST_PASSWORD`: a Google App Password, not your Gmail password
+- `WISH_RECIPIENT_EMAIL`: the address that should receive wishes
+
+Google requires 2-Step Verification to create an App Password. Keep all
+secrets in Render's environment settings, never in the repository. The service
+limits each IP address to five submissions per ten minutes.

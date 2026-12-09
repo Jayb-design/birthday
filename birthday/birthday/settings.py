@@ -34,7 +34,8 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get(
-        "ALLOWED_HOSTS", "localhost,127.0.0.1,testserver"
+        "ALLOWED_HOSTS",
+        "localhost,127.0.0.1,testserver,birthday-wwa6.onrender.com",
     ).split(",")
     if host.strip()
 ]
