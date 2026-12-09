@@ -93,6 +93,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
     <input id="who" placeholder="Your name" maxlength="40" required>
     <textarea id="what" rows="3" placeholder="Your message" maxlength="300" required></textarea>
     <button type="submit">Post message</button>
+    <p id="wish-status" class="sub" role="status" aria-live="polite"></p>
   </form>
   <ul id="wishes"></ul>
 </section>
@@ -102,6 +103,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
 const CONFIG = {
   name: "Salma",
   photo: "photo.png",
+  messageApi: "https://salma-birthday-wishes-api.onrender.com/api/wishes/",
   birthday: "12-10",  // month-day (MM-DD)
   tagline: "Alhamdulillah for another year of life. 🤍.",
   letter: "Thank you for being the kind of friend who makes every day brighter. May this year bring you joy, success and every dream you’ve been quietly holding on to. Happy birthday!"
@@ -158,7 +160,7 @@ function tick(){
 }
 tick(); setInterval(tick, 1000);
 
-// wish wall (saved in this browser only)
+// wish wall: successful submissions are sent to the backend and cached locally.
 const list = document.getElementById("wishes");
 let wishes = [];
 try { wishes = JSON.parse(localStorage.getItem("wishes") || "[]"); } catch(e) {}
@@ -166,11 +168,45 @@ function esc(s){ const d = document.createElement("div"); d.textContent = s; ret
 function draw(){
   list.innerHTML = wishes.length ? wishes.map(w => "<li>"+esc(w.t)+"<small>– "+esc(w.n)+"</small></li>").join("") : "<li>No messages yet. Be the first!</li>";
 }
-document.getElementById("f").onsubmit = e => {
+const form = document.getElementById("f");
+const status = document.getElementById("wish-status");
+const submitButton = form.querySelector('button[type="submit"]');
+form.onsubmit = async e => {
   e.preventDefault();
-  wishes.unshift({ n: who.value.trim(), t: what.value.trim() });
-  try { localStorage.setItem("wishes", JSON.stringify(wishes)); } catch(e) {}
-  e.target.reset(); draw();
+  if (!CONFIG.messageApi) {
+    status.textContent = "Message sending is not configured yet.";
+    return;
+  }
+  submitButton.disabled = true;
+  status.textContent = "Sending your message...";
+  try {
+    const response = await fetch(CONFIG.messageApi, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: document.getElementById("who").value.trim(),
+        message: document.getElementById("what").value.trim()
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not send your message.");
+    wishes.unshift({
+      n: document.getElementById("who").value.trim(),
+      t: document.getElementById("what").value.trim()
+    });
+    try {
+      localStorage.setItem("wishes", JSON.stringify(wishes));
+    } catch (storageError) {
+      console.warn("The message was emailed, but could not be cached in this browser.", storageError);
+    }
+    form.reset();
+    draw();
+    status.textContent = "Thanks! Your message was emailed.";
+  } catch (error) {
+    status.textContent = error instanceof Error ? error.message : "Could not send your message.";
+  } finally {
+    submitButton.disabled = false;
+  }
 };
 draw();
 </script>

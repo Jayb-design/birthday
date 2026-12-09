@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Happy Birthday!</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3ecfb;--surface:#fff;--ink:#3b1535;--muted:#6f5a6c;--accent:#c2255c;--gold:#f2a93b;--cake:#f7c6d9;--cake2:#e9a1bd;--line:#dccbe8}
+@media (prefers-color-scheme:dark){:root{--bg:#241028;--surface:#331a38;--ink:#f8e9f3;--muted:#c9aec4;--accent:#ff7aa8;--cake:#e58fb0;--cake2:#c96b92;--line:#4a2b50}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.6 Figtree,system-ui,sans-serif;text-align:center}
+h1,h2{font-family:"Bricolage Grotesque",Georgia,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(2.6rem,11vw,5.5rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.8rem;font-weight:800;margin-bottom:.6rem}
+section{max-width:640px;margin:0 auto;padding:3rem 1.25rem}
+.sub{color:#7c4dff;margin:.8rem 0 0}
+button{font:600 1rem Figtree,system-ui,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:.8rem 1.6rem;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:active{transform:scale(.97)}
+
+/* photo */
+.photo{display:none;width:180px;height:180px;object-fit:cover;border-radius:50%;border:6px solid var(--surface);box-shadow:0 0 0 4px var(--accent);margin:1.6rem auto 0}
+.photo.on{display:block}
+
+/* cake */
+.cake{position:relative;width:220px;height:170px;margin:3.2rem auto 1.5rem}
+.layer{position:absolute;left:0;right:0;border-radius:14px}
+.l1{bottom:0;height:70px;background:var(--cake2)}
+.l2{bottom:70px;left:25px;right:25px;height:60px;background:var(--cake)}
+.l2::before,.l1::before{content:"";position:absolute;top:0;left:0;right:0;height:16px;background:var(--surface);border-radius:14px 14px 40% 40%/14px 14px 100% 100%;opacity:.9}
+.candles{position:absolute;bottom:130px;left:45px;right:45px;display:flex;justify-content:space-between}
+.candle{position:relative;width:10px;height:38px;background:var(--gold);border-radius:3px}
+.candle:nth-child(odd){background:var(--accent)}
+.flame{position:absolute;top:-22px;left:-1px;width:12px;height:20px;background:radial-gradient(circle at 50% 70%,#fff3b0,#ffa62b 60%,transparent 72%);border-radius:50% 50% 50% 50%/65% 65% 35% 35%;transform-origin:50% 100%;animation:flick .5s infinite alternate}
+.out .flame{opacity:0;animation:none;transition:opacity .4s}
+@keyframes flick{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.9,1.12) rotate(3deg)}}
+
+.msg{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:1.6rem;text-align:left;margin-top:1.2rem}
+.msg p{margin:.6rem 0 0}
+#reveal{display:none}
+#reveal.show{display:block;animation:pop .6s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.count{display:flex;gap:.8rem;justify-content:center;margin-top:1rem}
+.count div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:.7rem .9rem;min-width:68px}
+.count b{display:block;font:800 1.7rem "Bricolage Grotesque",sans-serif}
+.count span{font-size:.85rem;color:var(--muted)}
+
+form{display:grid;gap:.7rem;text-align:left;margin-top:1rem}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem}
+ul{list-style:none;padding:0;margin:1.4rem 0 0;display:grid;gap:.7rem;text-align:left}
+li{background:var(--surface);border-left:5px solid var(--accent);border-radius:12px;padding:.8rem 1rem}
+li small{display:block;color:var(--muted)}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
+@media (prefers-reduced-motion:reduce){.flame{animation:none}#reveal.show{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<section>
+  <h1 id="title"></h1>
+  <p class="sub" id="tag"></p>
+  <img id="photo" class="photo" alt="">
+  <div class="cake" id="cake" aria-hidden="true">
+    <div class="candles">
+      <div class="candle"><i class="flame"></i></div>
+      <div class="candle"><i class="flame"></i></div>
+      <div class="candle"><i class="flame"></i></div>
+      <div class="candle"><i class="flame"></i></div>
+    </div>
+    <div class="layer l2"></div>
+    <div class="layer l1"></div>
+  </div>
+  <button id="blow">Blow out the candles</button>
+  <div id="reveal" class="msg" aria-live="polite">
+    <h2>Make a wish</h2>
+    <p id="letter"></p>
+  </div>
+</section>
+
+<section>
+  <h2>Next birthday in</h2>
+  <div class="count" id="count"></div>
+</section>
+
+<section>
+  <h2>Wish wall</h2>
+  <p class="sub">Leave a birthday message for her.</p>
+  <form id="f">
+    <input id="who" placeholder="Your name" maxlength="40" required>
+    <textarea id="what" rows="3" placeholder="Your message" maxlength="300" required></textarea>
+    <button type="submit">Post message</button>
+    <p id="wish-status" class="sub" role="status" aria-live="polite"></p>
+  </form>
+  <ul id="wishes"></ul>
+</section>
+
+<script>
+// ✏️ EDIT THESE
+const CONFIG = {
+  name: "Salma",
+  photo: "photo.png",
+  messageApi: "https://salma-birthday-wishes-api.onrender.com/api/wishes/",
+  birthday: "12-10",  // month-day (MM-DD)
+  tagline: "Alhamdulillah for another year of life. 🤍.",
+  letter: "Thank you for being the kind of friend who makes every day brighter. May this year bring you joy, success and every dream you’ve been quietly holding on to. Happy birthday!"
+};
+
+document.getElementById("title").textContent = "Happy Birthday, " + CONFIG.name + "!";
+document.title = "Happy Birthday, " + CONFIG.name + "!";
+document.getElementById("tag").textContent = CONFIG.tagline;
+document.getElementById("letter").textContent = CONFIG.letter;
+
+// photo
+const ph = document.getElementById("photo");
+if (CONFIG.photo) { ph.alt = CONFIG.name; ph.onload = () => ph.classList.add("on"); ph.src = CONFIG.photo; }
+
+// confetti
+const cv = document.getElementById("fx"), cx = cv.getContext("2d");
+let bits = [], raf = null;
+function size(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener("resize", size); size();
+function burst(){
+  const colors = ["#c2255c","#f2a93b","#7c4dff","#2ec4b6","#ff7aa8"];
+  for (let i = 0; i < 140; i++) bits.push({x:innerWidth/2, y:innerHeight/3, vx:(Math.random()-.5)*14, vy:Math.random()*-12-2, s:Math.random()*7+4, c:colors[i%5], r:Math.random()*6});
+  if (!raf) loop();
+}
+function loop(){
+  cx.clearRect(0, 0, cv.width, cv.height);
+  bits.forEach(b => { b.x += b.vx; b.y += b.vy; b.vy += .35; b.r += .2; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.fillStyle = b.c; cx.fillRect(-b.s/2, -b.s/2, b.s, b.s*.6); cx.restore(); });
+  bits = bits.filter(b => b.y < cv.height + 20);
+  raf = bits.length ? requestAnimationFrame(loop) : (cx.clearRect(0, 0, cv.width, cv.height), null);
+}
+
+// candles
+const blow = document.getElementById("blow"), cake = document.getElementById("cake"), reveal = document.getElementById("reveal");
+let lit = true;
+blow.onclick = () => {
+  lit = !lit;
+  cake.classList.toggle("out", !lit);
+  if (!lit) {
+    reveal.classList.add("show");
+    if (!matchMedia("(prefers-reduced-motion:reduce)").matches) burst();
+    blow.textContent = "Light them again";
+  } else blow.textContent = "Blow out the candles";
+};
+
+// countdown
+const cnt = document.getElementById("count");
+function tick(){
+  const [m, d] = CONFIG.birthday.split("-").map(Number), now = new Date();
+  let t = new Date(now.getFullYear(), m-1, d);
+  if (t < new Date(now.getFullYear(), now.getMonth(), now.getDate())) t = new Date(now.getFullYear()+1, m-1, d);
+  if (t.getMonth() === now.getMonth() && t.getDate() === now.getDate()) { cnt.innerHTML = "<div><b>Today!</b><span>It’s her day</span></div>"; return; }
+  let s = Math.floor((t - now) / 1000);
+  cnt.innerHTML = [["days",86400],["hours",3600],["min",60],["sec",1]].map(([n,k]) => { const x = Math.floor(s/k); s %= k; return "<div><b>"+x+"</b><span>"+n+"</span></div>"; }).join("");
+}
+tick(); setInterval(tick, 1000);
+
+// wish wall: successful submissions are sent to the backend and cached locally.
+const list = document.getElementById("wishes");
+let wishes = [];
+try { wishes = JSON.parse(localStorage.getItem("wishes") || "[]"); } catch(e) {}
+function esc(s){ const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function draw(){
+  list.innerHTML = wishes.length ? wishes.map(w => "<li>"+esc(w.t)+"<small>– "+esc(w.n)+"</small></li>").join("") : "<li>No messages yet. Be the first!</li>";
+}
+const form = document.getElementById("f");
+const status = document.getElementById("wish-status");
+const submitButton = form.querySelector('button[type="submit"]');
+form.onsubmit = async e => {
+  e.preventDefault();
+  if (!CONFIG.messageApi) {
+    status.textContent = "Message sending is not configured yet.";
+    return;
+  }
+  submitButton.disabled = true;
+  status.textContent = "Sending your message...";
+  try {
+    const response = await fetch(CONFIG.messageApi, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: document.getElementById("who").value.trim(),
+        message: document.getElementById("what").value.trim()
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not send your message.");
+    wishes.unshift({
+      n: document.getElementById("who").value.trim(),
+      t: document.getElementById("what").value.trim()
+    });
+    try {
+      localStorage.setItem("wishes", JSON.stringify(wishes));
+    } catch (storageError) {
+      console.warn("The message was emailed, but could not be cached in this browser.", storageError);
+    }
+    form.reset();
+    draw();
+    status.textContent = "Thanks! Your message was emailed.";
+  } catch (error) {
+    status.textContent = error instanceof Error ? error.message : "Could not send your message.";
+  } finally {
+    submitButton.disabled = false;
+  }
+};
+draw();
+</script>
+</body>
+</html>
